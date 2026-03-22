@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: O Verbo "Haver" e suas Armadilhas</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f3f7fa;
+            --text-color: #333;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--secondary-color);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 5px; }
+
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .options label {
+            display: block;
+            background: #f9f9f9;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: all 0.2s;
+        }
+
+        .options label:hover {
+            background: #eef4ff;
+            border-color: var(--primary-color);
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .explanation {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+            display: none; /* Escondido até o fim */
+        }
+
+        .correct { border: 2px solid var(--success-color) !important; background: #d4edda !important; }
+        .incorrect { border: 2px solid var(--error-color) !important; background: #f8d7da !important; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Quiz de Português</h1>
+        <p>Domine o uso do verbo <strong>Haver</strong></p>
+    </header>
+
+    <form id="quizForm">
+        <div id="questions-wrapper"></div>
+        
+        <button type="button" onclick="calculateScore()">Finalizar e Ver Resultado</button>
+    </form>
+
+    <div id="result">
+        <h2 id="scoreText"></h2>
+        <p>Confira o gabarito comentado abaixo.</p>
+        <button onclick="window.location.reload()" style="background: #6c757d; width: auto; display: inline-block;">Refazer Quiz</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "1. Na frase '____ muitos alunos na sala de aula', qual a forma correta do verbo haver?",
+            options: ["Há", "Hão", "Haverão", "Haviam"],
+            correct: 0,
+            exp: "Sentido de 'existir' é impessoal (sempre no singular)."
+        },
+        {
+            q: "2. Identifique a frase em que o verbo haver está usado INCORRETAMENTE:",
+            options: [
+                "Haviam muitas pessoas na festa ontem.",
+                "Há dois anos que não viajo.",
+                "Eles hão de vencer este desafio.",
+                "Pode haver problemas se não fores."
+            ],
+            correct: 0,
+            exp: "O erro é usar 'Haviam' (plural) com sentido de existir."
+        },
+        {
+            q: "3. Qual a forma correta para indicar tempo passado?",
+            options: [
+                "Saí de casa há dez minutos.",
+                "Saí de casa a dez minutos.",
+                "Saí de casa à dez minutos.",
+                "Saí de casa faziam dez minutos."
+            ],
+            correct: 0,
+            exp: "'Há' indica tempo decorrido (passado). 'A' indica futuro ou distância."
+        },
+        {
+            q: "4. Na frase 'Deve ____ várias soluções para este caso', como deve ser preenchida a lacuna?",
+            options: ["haver", "haverem", "devem haver", "existir"],
+            correct: 0,
+            exp: "Em locuções verbais, o auxiliar (deve) fica no singular se o principal (haver) for impessoal."
+        },
+        {
+            q: "5. Complete: 'Não sei se ____ condições para prosseguir.'",
+            options: ["haverá", "haverão", "haveriam", "houveram"],
+            correct: 0,
+            exp: "A regra da impessoalidade vale para qualquer tempo, inclusive o futuro (haverá)."
+        },
+        {
+            q: "6. O verbo haver pode ser sinônimo de 'comportar-se'? Ex: 'Eles houveram-se com dignidade.'",
+            options: [
+                "Sim, e neste caso ele é pessoal e concorda com o sujeito.",
+                "Não, o verbo haver é sempre impessoal.",
+                "Sim, mas deveria estar no singular: 'houve-se'.",
+                "Não, a frase está gramaticalmente errada."
+            ],
+            correct: 0,
+            exp: "Como verbo reflexivo (portar-se), ele é pessoal e concorda com o sujeito."
+        },
+        {
+            q: "7. Em qual das seguintes opções o uso de 'há' ou 'a' está CORRETO?",
+            options: [
+                "Daqui a pouco começará a aula.",
+                "Estamos esperando há duas horas atrás.",
+                "Conheci-o a muitos anos.",
+                "Há duas semanas, viajaremos."
+            ],
+            correct: 0,
+            exp: "'Daqui a pouco' indica futuro. 'Há... atrás' é redundância."
+        },
+        {
+            q: "8. Qual a forma do verbo haver na 3ª pessoa do plural do Pretérito Perfeito quando usado como auxiliar (ex: Eles ____ de chegar)?",
+            options: ["houveram", "houve", "havia", "hão"],
+            correct: 0,
+            exp: "Como auxiliar de locução (ter de / haver de), ele flexiona normalmente."
+        },
+        {
+            q: "9. Substituindo 'existir' por 'haver' na frase 'Existiam dúvidas sobre o projeto', obtemos:",
+            options: [
+                "Havia dúvidas sobre o projeto.",
+                "Haviam dúvidas sobre o projeto.",
+                "Haveriam dúvidas sobre o projeto.",
+                "Houvesse dúvidas sobre o projeto."
+            ],
+            correct: 0,
+            exp: "Ao contrário de 'existir', o verbo 'haver' não vai para o plural nesse contexto."
+        },
+        {
+            q: "10. Na frase 'Sempre ____ de haver interessados', qual a concordância correta?",
+            options: ["há de", "hão de", "haverão", "houveram de"],
+            correct: 0,
+            exp: "A impessoalidade do 'haver' (existir) contagia o verbo que vem antes dele na locução."
+        }
+    ];
+
+    const wrapper = document.getElementById('questions-wrapper');
+
+    // Gerar HTML das questões
+    questions.forEach((item, index) => {
+        let optionsHTML = item.options.map((opt, i) => `
+            <label id="label-${index}-${i}">
+                <input type="radio" name="q${index}" value="${i}"> ${opt}
+            </label>
+        `).join('');
+
+        wrapper.innerHTML += `
+            <div class="question-container" id="container-${index}">
+                <span class="question-text">${item.q}</span>
+                <div class="options">${optionsHTML}</div>
+                <div class="explanation" id="exp-${index}"><strong>Explicação:</strong> ${item.exp}</div>
+            </div>
+        `;
+    });
+
+    function calculateScore() {
+        let score = 0;
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const explanation = document.getElementById(`exp-${index}`);
+            explanation.style.display = "block";
+
+            if (selected) {
+                const answer = parseInt(selected.value);
+                if (answer === item.correct) {
+                    score++;
+                    document.getElementById(`label-${index}-${answer}`).classList.add('correct');
+                } else {
+                    document.getElementById(`label-${index}-${answer}`).classList.add('incorrect');
+                    document.getElementById(`label-${index}-${item.correct}`).classList.add('correct');
+                }
+            } else {
+                // Se não respondeu, destaca a correta
+                document.getElementById(`label-${index}-${item.correct}`).classList.add('correct');
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        const scoreText = document.getElementById('scoreText');
+        resultDiv.style.display = 'block';
+        scoreText.innerHTML = `Você acertou ${score} de ${questions.length} questões!`;
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
